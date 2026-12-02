@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "kanban_app",
+    "task_app",
+    "comment_app",
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
