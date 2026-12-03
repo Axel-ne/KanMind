@@ -9,6 +9,11 @@ class Board(models.Model):
         on_delete=models.CASCADE,
         related_name="boards",
     )
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="member_boards",
+        blank=True,
+    )
 
     class Meta:
         ordering = ["title"]
