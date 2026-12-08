@@ -7,6 +7,12 @@ from kanban_app.models import Board
 User = get_user_model()
 
 
+class BoardMemberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "fullname"]
+
+
 class BoardSerializer(serializers.ModelSerializer):
     member_count = serializers.IntegerField(
         source="members.count",
@@ -22,6 +28,11 @@ class BoardSerializer(serializers.ModelSerializer):
         queryset=User.objects.all(),
         many=True,
         required=False,
+    )
+    members_data = BoardMemberSerializer(
+        source="members",
+        many=True,
+        read_only=True,
     )
     owner_id = serializers.IntegerField(
         source="owner.id",
@@ -39,6 +50,7 @@ class BoardSerializer(serializers.ModelSerializer):
             "tasks_high_prio_count",
             "owner_id",
             "members",
+            "members_data",
         ]
         read_only_fields = [
             "id",
@@ -47,6 +59,7 @@ class BoardSerializer(serializers.ModelSerializer):
             "ticket_count",
             "tasks_to_do_count",
             "tasks_high_prio_count",
+            "members_data",
         ]
 
     def get_tasks_to_do_count(self, obj):
