@@ -77,30 +77,3 @@ class TaskSerializer(serializers.ModelSerializer):
             "email": user.email,
             "fullname": user.fullname,
         }
-
-def validate(self, data):
-    board = data.get("board", self.instance.board if self.instance else None)
-
-    for field in ["assignee", "reviewer"]:
-        user = data.get(field)
-        if user and not board.members.filter(id=user.id).exists():
-            raise serializers.ValidationError(
-                {field: "User must be a board member."}
-            )
-
-    return data
-
-    def get_assignee(self, obj):
-        return self._get_user_data(obj.assignee)
-
-    def get_reviewer(self, obj):
-        return self._get_user_data(obj.reviewer)
-
-    def _get_user_data(self, user):
-        if user is None:
-            return None
-        return {
-            "id": user.id,
-            "email": user.email,
-            "fullname": user.fullname,
-        }

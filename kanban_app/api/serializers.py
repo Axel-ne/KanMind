@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from kanban_app.models import Board
-
+from task_app.api.serializers import TaskSerializer
 
 User = get_user_model()
 
@@ -14,6 +14,7 @@ class BoardMemberSerializer(serializers.ModelSerializer):
 
 
 class BoardSerializer(serializers.ModelSerializer):
+    tasks = TaskSerializer(many=True, read_only=True)
     member_count = serializers.IntegerField(
         source="members.count",
         read_only=True,
@@ -44,6 +45,7 @@ class BoardSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "title",
+            "tasks",
             "member_count",
             "ticket_count",
             "tasks_to_do_count",
