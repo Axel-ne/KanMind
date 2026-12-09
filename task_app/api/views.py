@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from task_app.models import Task
 
+from .permissions import CanDeleteTask, IsBoardMember
 from .serializers import TaskSerializer
 
 
@@ -24,6 +25,15 @@ class TaskViewSet(viewsets.ModelViewSet):
             return queryset.filter(reviewer=self.request.user)
 
         return queryset
+
+    def get_permissions(self):
+        if self.action == "destroy":
+            return [IsAuthenticated(), CanDeleteTask()]
+
+        if self.action in ["update", "partial_update"]:
+            return [IsAuthenticated(), IsBoardMember()]
+
+        return [IsAuthenticated()]
 
     def assigned_to_me(self, request):
         tasks = self.get_queryset().filter(assignee=request.user)
@@ -57,11 +67,6 @@ class TaskViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         task = self.get_object()
 
-        if not task.board.members.filter(id=request.user.id).exists():
-            raise PermissionDenied(
-                "You must be a board member to edit this task."
-            )
-
         if "board" in request.data:
             return Response(
                 {"detail": "Board cannot be changed."},
@@ -79,12 +84,6 @@ class TaskViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         task = self.get_object()
-
-        if task.created_by != request.user and task.board.owner != request.user:
-            return Response(
-                {"detail": "You cannot delete this task."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
 
         task.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

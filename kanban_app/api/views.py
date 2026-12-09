@@ -4,12 +4,13 @@ from rest_framework.permissions import IsAuthenticated
 
 from kanban_app.models import Board
 from .serializers import BoardSerializer
+from .permissions import IsBoardOwner
 
 
 class BoardViewSet(viewsets.ModelViewSet):
     queryset = Board.objects.all()
     serializer_class = BoardSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
         user = self.request.user
