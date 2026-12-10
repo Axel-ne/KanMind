@@ -4,6 +4,8 @@ from comment_app.models import Comment
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Serialize comments for the API."""
+
     author = serializers.CharField(source="author.fullname", read_only=True)
 
     class Meta:

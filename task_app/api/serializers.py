@@ -8,6 +8,8 @@ User = get_user_model()
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    """Serialize tasks and their related users for the API."""
+
     assignee = serializers.SerializerMethodField()
     reviewer = serializers.SerializerMethodField()
 
@@ -48,6 +50,7 @@ class TaskSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, data):
+        """Validate that assignee and reviewer belong to the board."""
         board = data.get(
             "board",
             self.instance.board if self.instance else None,
@@ -64,14 +67,18 @@ class TaskSerializer(serializers.ModelSerializer):
         return data
 
     def get_assignee(self, obj):
+        """Return serialized data for the assigned user."""
         return self._get_user_data(obj.assignee)
 
     def get_reviewer(self, obj):
+        """Return serialized data for the reviewing user."""
         return self._get_user_data(obj.reviewer)
 
     def _get_user_data(self, user):
+        """Return the public API data for a user."""
         if user is None:
             return None
+
         return {
             "id": user.id,
             "email": user.email,

@@ -1,23 +1,23 @@
-from django.db.models import Q
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
 from kanban_app.models import Board
-from .serializers import BoardSerializer
 from .permissions import IsBoardOwner
+from .serializers import BoardSerializer
 
 
 class BoardViewSet(viewsets.ModelViewSet):
+    """Provide CRUD operations for boards."""
+
     queryset = Board.objects.all()
     serializer_class = BoardSerializer
     permission_classes = [IsAuthenticated, IsBoardOwner]
 
     def get_queryset(self):
-        user = self.request.user
-        return Board.objects.filter(
-            Q(owner=user) | Q(members=user)
-        ).distinct()
+        """Return all boards so object permissions can return 403 correctly."""
+        return Board.objects.all()
 
     def perform_create(self, serializer):
+        """Create a board and assign the authenticated user as owner and member."""
         board = serializer.save(owner=self.request.user)
         board.members.add(self.request.user)

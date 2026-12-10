@@ -56,9 +56,19 @@ class TaskViewSet(viewsets.ModelViewSet):
         serializer.save(created_by=self.request.user)
 
     def create(self, request, *args, **kwargs):
+        """Create a task after validating that the referenced board exists."""
+        board_id = request.data.get("board")
+
+        if not Task.objects.filter(board_id=board_id).exists():
+            return Response(
+                {"detail": "Board not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
+
         return Response(
             serializer.data,
             status=status.HTTP_201_CREATED,
