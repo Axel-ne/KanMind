@@ -5,6 +5,8 @@ from kanban_app.models import Board
 
 
 class Task(models.Model):
+    """Represent a task belonging to a board."""
+
     STATUS_CHOICES = [
         ("to-do", "To-do"),
         ("in-progress", "In-progress"),
@@ -60,4 +62,5 @@ class Task(models.Model):
         ordering = ["due_date"]
 
     def __str__(self):
+        """Return the task title as a string."""
         return self.title
