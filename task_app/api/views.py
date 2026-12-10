@@ -3,6 +3,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from kanban_app.models import Board
 from task_app.models import Task
 
 from .permissions import CanDeleteTask, IsBoardMember
@@ -59,7 +60,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         """Create a task after validating that the referenced board exists."""
         board_id = request.data.get("board")
 
-        if not Task.objects.filter(board_id=board_id).exists():
+        if not Board.objects.filter(id=board_id).exists():
             return Response(
                 {"detail": "Board not found."},
                 status=status.HTTP_404_NOT_FOUND,
