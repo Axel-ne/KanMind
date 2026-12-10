@@ -11,12 +11,15 @@ from .serializers import TaskSerializer
 
 
 class TaskViewSet(viewsets.ModelViewSet):
+    """Provide API endpoints for creating and managing tasks."""
+
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
+        """Return tasks filtered by the current action and user."""
         queryset = super().get_queryset()
 
         if self.action == "assigned_to_me":
@@ -28,6 +31,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         return queryset
 
     def get_permissions(self):
+        """Return permissions required for the current task action."""
         if self.action == "destroy":
             return [IsAuthenticated(), CanDeleteTask()]
 
@@ -37,16 +41,19 @@ class TaskViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def assigned_to_me(self, request):
+        """Return all tasks assigned to the authenticated user."""
         tasks = self.get_queryset().filter(assignee=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
     def reviewing(self, request):
+        """Return all tasks where the authenticated user is the reviewer."""
         tasks = self.get_queryset().filter(reviewer=request.user)
         serializer = self.get_serializer(tasks, many=True)
         return Response(serializer.data)
 
     def perform_create(self, serializer):
+        """Create a task and assign the authenticated user as creator."""
         board = serializer.validated_data["board"]
 
         if not board.members.filter(id=self.request.user.id).exists():
@@ -76,6 +83,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         )
 
     def update(self, request, *args, **kwargs):
+        """Update a task without allowing its board to be changed."""
         task = self.get_object()
 
         if "board" in request.data:
@@ -94,6 +102,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):
+        """Delete a task when the user has permission to do so."""
         task = self.get_object()
 
         task.delete()
