@@ -89,6 +89,7 @@ class BoardCreateSerializer(serializers.ModelSerializer):
         queryset=User.objects.all(),
         many=True,
         required=False,
+        write_only=True,
     )
     member_count = serializers.IntegerField(
         source="members.count",
