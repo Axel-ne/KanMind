@@ -1,3 +1,4 @@
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import BasePermission
 
 
@@ -5,13 +6,17 @@ class IsTaskBoardMember(BasePermission):
     """Check whether the authenticated user belongs to the task board."""
 
     def has_permission(self, request, view):
-        """Allow access when the user is a member of the task's board."""
+        """Return 404 for a missing task and 403 for non-members."""
         from task_app.models import Task
 
-        return Task.objects.filter(
-            id=view.kwargs["task_id"],
-            board__members=request.user,
-        ).exists()
+        task = Task.objects.filter(
+            id=view.kwargs["task_id"]
+        ).first()
+
+        if task is None:
+            raise NotFound("Task not found.")
+
+        return task.board.members.filter(id=request.user.id).exists()
 
 
 class IsCommentAuthor(BasePermission):

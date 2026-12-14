@@ -1,24 +1,15 @@
-from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from comment_app.models import Comment
 
 
-User = get_user_model()
-
-
-class CommentAuthorSerializer(serializers.ModelSerializer):
-    """Serialize the public data of a comment author."""
-
-    class Meta:
-        model = User
-        fields = ["id", "email", "fullname"]
-
-
 class CommentSerializer(serializers.ModelSerializer):
     """Serialize comments for the API."""
 
-    author = CommentAuthorSerializer(read_only=True)
+    author = serializers.CharField(
+        source="author.fullname",
+        read_only=True,
+    )
 
     class Meta:
         model = Comment
