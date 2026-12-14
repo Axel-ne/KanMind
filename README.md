@@ -27,6 +27,20 @@ Install the dependencies:
 
     pip install -r requirements.txt
 
+Create the environment file from the provided template.
+
+### Windows PowerShell
+
+    Copy-Item .env.example .env
+
+### Linux / macOS
+
+    cp .env.example .env
+
+Open the `.env` file and replace the placeholder with your own Django `SECRET_KEY`.
+
+The `.env` file is not included in the repository for security reasons.
+
 Apply the migrations:
 
     python manage.py migrate
